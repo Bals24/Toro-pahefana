@@ -1,0 +1,185 @@
+[
+  {
+    "id": "acte-naissance",
+    "titre": "Obtenir un acte de naissance",
+    "categorie": "État civil",
+    "description": "Document officiel attestant la naissance d'une personne, signé par l'officier d'état civil. Preuve légale de la nationalité, nécessaire pour de nombreuses démarches (mariage, divorce, carte d'identité).",
+    "pieces_requises": [
+      "Déclaration à l'officier d'état civil de la commune de naissance dans les 30 jours suivant la naissance (si pas encore fait)"
+    ],
+    "lieu": "Arrondissement de la commune où la naissance a eu lieu",
+    "cout": "Non précisé sur la source (à confirmer localement)",
+    "delai": "Délivrance instantanée une fois la transcription faite au registre d'état civil",
+    "source_url": "https://torolalana.gov.mg/fr/services/demande-d-acte-de-naissance/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "acte-mariage",
+    "titre": "Acte de mariage et livret de famille",
+    "categorie": "État civil",
+    "description": "Document authentique établi par l'officier d'état civil lors de la célébration d'un mariage civil, certifiant l'état civil du couple. À l'issue de la cérémonie, le livret de famille (bokim-pianakaviana) et l'acte de mariage (sora-piankohonana) sont remis aux mariés.",
+    "pieces_requises": [
+      "Consentement plein et libre des deux parties",
+      "Les deux parties célibataires au regard de la loi (polygamie non autorisée)",
+      "Les deux parties âgées d'au moins 18 ans (exception possible pour mineurs avec consentement écrit d'un parent/tuteur légal)",
+      "Absence de lien de parenté entre les deux parties",
+      "Si l'un des deux a été marié précédemment : acte de divorce, ou acte de décès de l'ancien conjoint si veuf/veuve"
+    ],
+    "lieu": "Officier d'état civil de la commune",
+    "cout": "Non précisé sur la source",
+    "delai": "Non précisé sur la source",
+    "documents_delivres": "Livret de famille (bokim-pianakaviana) + copie originale de l'acte de mariage (sora-piankohonana)",
+    "source_url": "https://torolalana.gov.mg/fr/services/acte-de-mariage-et-livret-de-famille/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "acte-deces",
+    "titre": "Demande d'acte de décès",
+    "categorie": "État civil",
+    "description": "Document administratif officiel attestant du décès d'une personne, établi et signé par l'officier d'état civil de la commune où le décès est survenu. Indispensable pour certaines démarches administratives après un décès.",
+    "pieces_requises": [
+      "Déclaration du décès dans les 24 heures au bureau de l'état civil du lieu du décès",
+      "Fiche de constatation de décès délivrée par le BMH (Bureau Municipal d'Hygiène)"
+    ],
+    "lieu": "Bureau de l'état civil / arrondissement de la commune où le décès est survenu",
+    "cout": "Non précisé sur la source",
+    "delai": "Déclaration obligatoire sous 24h ; délivrance de l'acte non précisée sur la source",
+    "source_url": "https://torolalana.gov.mg/fr/services/demande-d-acte-de-deces/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "cin",
+    "titre": "Obtenir sa Carte Nationale d'Identité (CIN)",
+    "categorie": "Citoyenneté",
+    "description": "Carte d'identité nationale malgache, document d'identification officiel.",
+    "pieces_requises": [
+      "1 copie ou bulletin de naissance de moins de 3 mois (à demander à la mairie du lieu de naissance)",
+      "2 certificats de résidence de moins de 1 mois, avec photo d'identité chacun (à récupérer au fokontany, coût entre 200 et 1000 Ariary)",
+      "3 photos d'identité (visage dégagé, sans lunettes/bijoux, cheveux attachés)"
+    ],
+    "lieu": "Fokontany (certificat de résidence) puis service compétent CIN",
+    "cout": "200 à 1000 Ariary pour le certificat de résidence (frais CIN eux-mêmes non précisés sur la source)",
+    "delai": "Non précisé sur la source",
+    "source_url": "https://torolalana.gov.mg/fr/services/obtenir-sa-carte-nationale-d-identite/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "permis-conduire",
+    "titre": "Obtenir son permis de conduire",
+    "categorie": "Conduite et transport",
+    "description": "Permis de conduire, catégories B (véhicules légers) et extensions C/D/E.",
+    "pieces_requises": [
+      "Copie certifiée de la carte d'identité nationale",
+      "Copie de l'acte de naissance",
+      "Certificat de résidence",
+      "5 photos d'identité",
+      "Pour extension C/D/E : certificat médical délivré par le Bureau Municipal d'Hygiène (BMH) + copie certifiée du permis catégorie B"
+    ],
+    "lieu": "CIM (Centre d'Immatriculation) — présentation de l'attestation provisoire + CIN le jour de récupération",
+    "cout": "Non précisé sur la source",
+    "delai": "Non précisé sur la source",
+    "source_url": "https://torolalana.gov.mg/fr/services/obtenir-son-permis-de-conduire/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "passeport",
+    "titre": "Demande de passeport",
+    "categorie": "Citoyenneté",
+    "description": "Passeport ordinaire malgache, document de voyage.",
+    "pieces_requises": [
+      "Formulaire de demande rempli et signé",
+      "Copie intégrale d'acte de naissance de moins de 6 mois",
+      "4 photos d'identité récentes",
+      "Photocopie certifiée de la CNI",
+      "Certificat de résidence",
+      "Certificat de position vis-à-vis du service national (hommes 18-50 ans)",
+      "Justificatif du motif de voyage",
+      "Attestation de travail ou certificat de scolarité",
+      "Vignette de 190 000 Ariary",
+      "Pour mineurs de moins de 21 ans : autorisation parentale légalisée des deux parents (+ acte de décès/tutelle si applicable)"
+    ],
+    "lieu": "Service Central du Contrôle de l'Immigration et de l'Émigration (SCCIE), immeuble Patte d'Éléphant, Anosy, Antananarivo",
+    "cout": "190 000 Ariary",
+    "delai": "72h (sauf EVASAN/mission urgente) ; 10 jours si demande hors capitale",
+    "contact": "+261 (0)38 11 000 77 (8h-12h / 14h-18h, lundi-vendredi)",
+    "source_url": "https://torolalana.gov.mg/fr/services/demande-de-passeport/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "casier-judiciaire",
+    "titre": "Demander un Casier Judiciaire (Bulletin N°3)",
+    "categorie": "Citoyenneté",
+    "description": "Document officiel répertoriant les antécédents judiciaires d'une personne, utilisé pour l'embauche, les visas, les prêts.",
+    "pieces_requises": [
+      "Demande manuscrite",
+      "Photocopie CNI certifiée de l'année en cours",
+      "Acte de naissance ou copie intégrale"
+    ],
+    "lieu": "Tribunal de Première Instance du lieu de naissance — Bureau État Civil, section Casier Judiciaire",
+    "cout": "2000 Ariary",
+    "delai": "Environ 24h",
+    "horaires": "Lundi au vendredi, 8h à 12h",
+    "source_url": "https://torolalana.gov.mg/fr/services/demander-un-casier-judiciaire-bulletin-n-3/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "certificat-foncier",
+    "titre": "Obtenir un certificat foncier (guichet foncier communal)",
+    "categorie": "Habitat et Foncier",
+    "description": "Certificat foncier ('karatany') délivré par le guichet foncier de la commune, pour un terrain occupé mais non encore titré. Service de proximité issu de la décentralisation de la gestion foncière depuis 2005.",
+    "pieces_requises": [
+      "À confirmer précisément auprès du guichet foncier communal concerné (varie selon commune)"
+    ],
+    "lieu": "Guichet foncier de la commune où se situe le terrain",
+    "cout": "Non précisé sur la source",
+    "delai": "Non précisé sur la source",
+    "source_url": "https://www.foncier-developpement.fr (guichets fonciers Madagascar)",
+    "langue_source": "fr",
+    "note": "Fiche à enrichir avec la documentation officielle du guichet foncier local avant mise en production"
+  },
+  {
+    "id": "achat-terrain-particulier",
+    "titre": "Acheter un terrain auprès d'un particulier (mutation par vente)",
+    "categorie": "Habitat et Foncier",
+    "description": "Procédure de mutation foncière par vente : le transfert de propriété doit être enregistré fiscalement ET transcrit à la Conservation foncière pour être juridiquement opposable — un acte de vente non enregistré reste juridiquement fragile.",
+    "pieces_requises": [
+      "Certificat de Situation Juridique non expiré ou cadastré (moins de 3 mois)",
+      "5 plans en cas de terrain morcelé",
+      "Photocopies des CNI légalisées du vendeur, de l'acheteur et des témoins",
+      "Certificats de résidence du vendeur, de l'acheteur et des témoins"
+    ],
+    "lieu": "Circonscription domaniale et foncière du ressort du terrain",
+    "cout": "Environ 2,5% de la valeur actuelle du terrain",
+    "delai": "Non précisé sur la source",
+    "documents_delivres": "Duplicata du titre foncier ou extrait cadastral au nom du/des acquéreur(s)",
+    "source_url": "https://torolalana.gov.mg/fr/services/acheter-un-terrain-aupres-d-un-particulier/",
+    "langue_source": "fr"
+  },
+  {
+    "id": "permis-construire",
+    "titre": "Instruction et avis sur la demande de permis de construire",
+    "categorie": "Habitat et Foncier",
+    "description": "Autorisation administrative obligatoire avant toute construction, garantissant le respect des règles d'urbanisme.",
+    "pieces_requises": [
+      "À confirmer précisément — non détaillé dans la source consultée, se référer au guichet unique foncier/urbanisme de la commune"
+    ],
+    "lieu": "Service d'urbanisme de la commune / guichet foncier",
+    "cout": "Non précisé sur la source",
+    "delai": "Non précisé sur la source",
+    "source_url": "https://torolalana.gov.mg/fr/services/gerer-son-habitation-et-ses-proprietes-foncieres/",
+    "langue_source": "fr",
+    "note": "Fiche squelette — à enrichir avant démo, ne pas laisser Gemma improviser les pièces requises"
+  },
+  {
+    "id": "impot-foncier",
+    "titre": "Impôt foncier (terrains et immeubles)",
+    "categorie": "Fiscalité",
+    "description": "Impôt local sur la propriété foncière. Distinct entre impôt foncier sur terrains nus (IFT) et impôt foncier sur propriétés bâties (IFPB).",
+    "pieces_requises": [],
+    "lieu": "Recette fiscale de la commune",
+    "cout": "Terrain nu : 1% de la valeur marchande du terrain. Immeuble : 5% à 10% de la valeur locative (biens résidentiels : un tiers de la valeur)",
+    "delai": "Selon calendrier fiscal annuel",
+    "source_url": "https://torolalana.gov.mg/fr/services/les-differents-types-d-impots-a-madagascar/",
+    "langue_source": "fr"
+  }
+]
