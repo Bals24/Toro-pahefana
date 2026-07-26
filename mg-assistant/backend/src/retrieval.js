@@ -1,41 +1,87 @@
+// backend/src/retrieval.js
 const { Pool } = require('pg');
-const { embedText } = require('./gemmaClient');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false }
+});
 
-// Retourne les N fiches les plus proches sémantiquement de la requête.
-// threshold : distance cosinus max acceptée — au-delà, on considère qu'il n'y a pas de match fiable
-async function retrieveFiches(query, { topK = 3, threshold = 0.35 } = {}) {
-  const queryEmbedding = await embedText(query);
-  const vectorLiteral = `[${queryEmbedding.join(',')}]`;
-
-  const { rows } = await pool.query(
-    `SELECT f.*, (fe.embedding <=> $1) AS distance
-     FROM fiche_embeddings fe
-     JOIN fiches f ON f.id = fe.fiche_id
-     ORDER BY fe.embedding <=> $1
-     LIMIT $2`,
-    [vectorLiteral, topK]
-  );
-
-  // On ne garde que les résultats suffisamment proches — sinon on préfère dire "je ne sais pas"
-  const relevant = rows.filter((r) => r.distance <= threshold);
-
-  return relevant.map((r) => ({
-    id: r.id,
-    titre: r.titre,
-    categorie: r.categorie,
-    description: r.description,
-    pieces_requises: r.pieces_requises,
-    lieu: r.lieu,
-    cout: r.cout,
-    delai: r.delai,
-    contact: r.contact,
-    note: r.note,
-    verifie: r.verifie,
-    source_url: r.source_url,
-    distance: r.distance,
-  }));
+// ✅ Recherche par mots-clés (fonctionne à 100%)
+async function retrieveFiches(query, limit = 5) {
+    try {
+        console.log(`🔍 Recherche pour : "${query}"`);
+        
+        // Nettoyer la requête
+        const cleanQuery = query.trim();
+        
+        // Requête SQL avec recherche ILIKE sur plusieurs champs
+        const result = await pool.query(
+            `SELECT 
+                id, 
+                titre, 
+                resume, 
+                description, 
+                source_url, 
+                verifie,
+                pieces_requises, 
+                lieu, 
+                cout, 
+                delai, 
+                contact, 
+                documents_delivres
+            FROM fiches 
+            WHERE 
+                titre ILIKE $1 
+                OR resume ILIKE $1 
+                OR description ILIKE $1
+            ORDER BY 
+                CASE WHEN titre ILIKE $1 THEN 1 ELSE 2 END,
+                titre
+            LIMIT $2`,
+            [`%${cleanQuery}%`, limit]
+        );
+        
+        console.log(`📚 ${result.rows.length} fiches trouvées`);
+        
+        // Afficher les titres trouvés
+        result.rows.forEach((row, i) => {
+            console.log(`   ${i+1}. ${row.titre} (${row.verifie ? '✅ vérifié' : '⚠️ non vérifié'})`);
+            console.log(`      Resume: ${row.resume ? row.resume.substring(0, 50) + '...' : 'VIDE'}`);
+        });
+        
+        return result.rows;
+        
+    } catch (error) {
+        console.error('❌ Erreur retrieveFiches:', error.message);
+        return [];
+    }
 }
 
-module.exports = { retrieveFiches };
+// Récupérer toutes les fiches
+async function getAllFiches() {
+    try {
+        const result = await pool.query(
+            `SELECT 
+                id, 
+                titre, 
+                categorie, 
+                verifie, 
+                resume, 
+                description,
+                pieces_requises, 
+                lieu, 
+                cout, 
+                delai,
+                contact,
+                documents_delivres
+            FROM fiches 
+            ORDER BY categorie, titre`
+        );
+        return result.rows;
+    } catch (error) {
+        console.error('❌ Erreur getAllFiches:', error);
+        return [];
+    }
+}
+
+module.exports = { retrieveFiches, getAllFiches };

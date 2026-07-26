@@ -1,50 +1,86 @@
+// frontend/components/ResultatCard.js
 import styles from '../styles/Home.module.css';
 
 export default function ResultatCard({ result }) {
   if (!result) return null;
 
-  const confiance = result.niveau_confiance;
-  const badgeClass =
-    confiance === 'verifie' ? styles.badgeVert :
-    confiance === 'non_couvert' ? styles.badgeGris : styles.badgeOrange;
+  const cleanText = (text) => {
+    if (!text) return '';
+    return text.replace(/Torolalana.*?Accueil/i, '').trim();
+  };
 
-  const badgeLabel =
-    confiance === 'verifie' ? '✓ Information vérifiée' :
-    confiance === 'non_couvert' ? 'Non couvert — à confirmer sur place' : '⚠ À confirmer';
+  const getBadgeClass = () => {
+    if (result.niveau_confiance === 'verifie') return styles.verified;
+    if (result.niveau_confiance === 'non_couvert') return styles.notCovered;
+    return styles.unverified;
+  };
+
+  const getBadgeText = () => {
+    if (result.niveau_confiance === 'verifie') return '✅ Vérifié';
+    if (result.niveau_confiance === 'non_couvert') return '❌ Non couvert';
+    return '⚠️ À confirmer';
+  };
 
   return (
     <div className={styles.resultCard}>
-      <span className={badgeClass}>{badgeLabel}</span>
+      <div className={`${styles.badge} ${getBadgeClass()}`}>
+        {getBadgeText()}
+      </div>
 
-      <h3>En français simple</h3>
-      <p>{result.resume}</p>
+      <p>{cleanText(result.resume)}</p>
 
-      {result.pieces_a_apporter?.length > 0 && (
+      {result.pieces_a_apporter && result.pieces_a_apporter.length > 0 && (
         <>
-          <h4>Pièces à apporter</h4>
+          <h4>📄 Pièces à apporter</h4>
           <ul>
-            {result.pieces_a_apporter.map((p, i) => <li key={i}>{p}</li>)}
+            {result.pieces_a_apporter.map((piece, index) => (
+              <li key={index}>{piece}</li>
+            ))}
           </ul>
         </>
       )}
 
-      <div className={styles.metaGrid}>
-        {result.lieu && <div><strong>Où :</strong> {result.lieu}</div>}
-        {result.cout && <div><strong>Coût :</strong> {result.cout}</div>}
-        {result.delai && <div><strong>Délai :</strong> {result.delai}</div>}
+      <div className={styles.details}>
+        {result.lieu && (
+          <>
+            <strong>📍 Lieu</strong>
+            <span>{result.lieu}</span>
+          </>
+        )}
+        {result.cout && (
+          <>
+            <strong>💰 Coût</strong>
+            <span>{result.cout}</span>
+          </>
+        )}
+        {result.delai && (
+          <>
+            <strong>⏱️ Délai</strong>
+            <span>{result.delai}</span>
+          </>
+        )}
       </div>
 
-      {result.texte_malgache && (
-        <>
-          <h3>Amin&apos;ny teny malagasy</h3>
+      {result.texte_malgache && result.texte_malgache !== 'Non spécifié' && (
+        <div className={styles.malgache}>
+          <strong>🇲🇬 Malagasy</strong>
           <p>{result.texte_malgache}</p>
-        </>
+        </div>
       )}
 
-      {result.sources?.length > 0 && (
-        <p className={styles.sources}>
-          Source{result.sources.length > 1 ? 's' : ''} : {result.sources.join(', ')}
-        </p>
+      {result.sources && result.sources.length > 0 && (
+        <div className={styles.sources}>
+          <strong>📎 Sources</strong>
+          {result.sources.map((source, index) => {
+            const url = typeof source === 'string' ? source : source.url;
+            const titre = typeof source === 'string' ? 'Source' : source.titre;
+            return (
+              <a key={index} href={url} target="_blank" rel="noopener noreferrer">
+                {titre || 'Source'} ↗
+              </a>
+            );
+          })}
+        </div>
       )}
     </div>
   );

@@ -1,25 +1,28 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ResultatCard from './ResultatCard';
 import styles from '../styles/Home.module.css';
 
-// Liste fermée volontairement — pas de texte libre, pour éviter toute ambiguïté d'intention en démo
-const DEMARCHES = [
-  'Acte de naissance',
-  "Carte Nationale d'Identité (CIN)",
-  'Permis de conduire',
-  'Passeport',
-  'Casier judiciaire (Bulletin N°3)',
-  'Certificat foncier',
-  'Achat de terrain / mutation par vente',
-  'Permis de construire',
-  'Impôt foncier',
-];
-
 export default function ModeRecherche({ backendUrl, onBack }) {
+  const [procedures, setProcedures] = useState([]);
+  const [loadingList, setLoadingList] = useState(true);
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    // ✅ CORRIGÉ : ajout de /api/
+    fetch(`${backendUrl}/api/procedures`)
+      .then((r) => r.json())
+      .then((data) => setProcedures(data.data || data))
+      .catch(() => setError('Impossible de charger la liste des démarches.'))
+      .finally(() => setLoadingList(false));
+  }, [backendUrl]);
+
+  const grouped = procedures.reduce((acc, p) => {
+    (acc[p.categorie] = acc[p.categorie] || []).push(p);
+    return acc;
+  }, {});
 
   async function handleSearch() {
     if (!selected) return;
@@ -28,7 +31,8 @@ export default function ModeRecherche({ backendUrl, onBack }) {
     setResult(null);
 
     try {
-      const res = await fetch(`${backendUrl}/find-procedure`, {
+      // ✅ CORRIGÉ : ajout de /api/
+      const res = await fetch(`${backendUrl}/api/find-procedure`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: selected }),
@@ -48,10 +52,22 @@ export default function ModeRecherche({ backendUrl, onBack }) {
       <h2>Je cherche une démarche</h2>
       <p>Choisissez ce que vous voulez obtenir.</p>
 
-      <select value={selected} onChange={(e) => setSelected(e.target.value)} className={styles.select}>
-        <option value="">— Choisir une démarche —</option>
-        {DEMARCHES.map((d) => <option key={d} value={d}>{d}</option>)}
-      </select>
+      {loadingList ? (
+        <p className={styles.loadingStep}>Chargement des démarches disponibles…</p>
+      ) : (
+        <select value={selected} onChange={(e) => setSelected(e.target.value)} className={styles.select}>
+          <option value="">— Choisir une démarche ({procedures.length} disponibles) —</option>
+          {Object.entries(grouped).map(([categorie, items]) => (
+            <optgroup key={categorie} label={categorie}>
+              {items.map((p) => (
+                <option key={p.id} value={p.titre}>
+                  {p.titre}{!p.verifie ? ' (à confirmer)' : ''}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      )}
 
       <button className={styles.primaryButton} onClick={handleSearch} disabled={!selected || loading}>
         {loading ? 'Recherche en cours…' : 'Voir la démarche'}
