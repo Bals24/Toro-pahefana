@@ -26,15 +26,14 @@ export default function ModeDocument({ backendUrl, onBack }) {
     setResult(null);
 
     try {
-      setStep('📷 Lecture du document…');
+      setStep('Lecture du document…');
       const imageBase64 = await fileToBase64(file);
 
-      setStep('🔎 Gemma identifie le type de document…');
+      setStep('Gemma identifie le type de document…');
       await new Promise((r) => setTimeout(r, 600));
 
-      setStep('🧭 Gemma détermine la démarche à effectuer…');
+      setStep('Gemma détermine la démarche à effectuer…');
 
-      // ✅ CORRIGÉ : ajout de /api/
       const res = await fetch(`${backendUrl}/api/analyze-document`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -55,13 +54,15 @@ export default function ModeDocument({ backendUrl, onBack }) {
 
   return (
     <div className={styles.modeContainer}>
-      <button className={styles.backButton} onClick={onBack}>← Retour</button>
+      <button className={styles.backButton} onClick={onBack}>← Retour aux choix</button>
       <h2>J&apos;ai un document</h2>
-      <p>Prenez une photo claire du document, ou choisissez-en une.</p>
+      <p className={styles.sub}>Prenez une photo claire du document, ou choisissez-en une dans votre galerie.</p>
 
       <label className={styles.uploadBox}>
         <input type="file" accept="image/*" capture="environment" onChange={handleFile} disabled={loading} hidden />
-        📄 Choisir une photo
+        <div className={styles.icon}>📷</div>
+        <div className={styles.label}>Choisir ou prendre une photo</div>
+        <div className={styles.hint}>Formats acceptés : JPG, PNG</div>
       </label>
 
       {loading && <p className={styles.loadingStep}>{step}</p>}
@@ -69,8 +70,8 @@ export default function ModeDocument({ backendUrl, onBack }) {
 
       {result?.documentType && (
         <div className={styles.pipelineSteps}>
-          <span>📄 Document identifié : <strong>{result.documentType}</strong></span>
-          <span>🧭 Démarche associée : <strong>{result.demarcheIdentifiee}</strong></span>
+          <span>Document identifié : <strong>{result.documentType}</strong></span>
+          <span>Démarche associée : <strong>{result.demarcheIdentifiee}</strong></span>
         </div>
       )}
 

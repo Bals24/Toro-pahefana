@@ -1,4 +1,3 @@
-// frontend/pages/index.js
 import { useState } from 'react';
 import Head from 'next/head';
 import Header from '../components/Header';
@@ -14,7 +13,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Assistant Démarches Madagascar</title>
+        <title>Assistant Démarches Madagascar | Simplifiez vos démarches</title>
         <meta name="description" content="Simplifiez vos démarches administratives à Madagascar avec l'IA" />
         <link rel="icon" href="/logo.jfif" />
       </Head>
@@ -24,19 +23,19 @@ export default function Home() {
 
         {!mode && (
           <div className={styles.hero}>
-            <h2>Simplifiez vos démarches</h2>
-            <p>Comprendre un document ou savoir comment l'obtenir — en langage simple.</p>
+            <h2>Simplifiez vos démarches administratives</h2>
+            <p>Comprenez un document ou découvrez comment l'obtenir, avec des réponses claires et fiables.</p>
 
             <div className={styles.modeChoice}>
               <button className={styles.modeButton} onClick={() => setMode('document')}>
-                <span>📄</span>
-                J'ai un document
-                <span>Je veux comprendre ce qu'il dit</span>
+                <span></span>
+                <span>J'ai un document</span>
+                <span className={styles.subtitle}>Je veux comprendre ce qu'il dit et quoi faire</span>
               </button>
               <button className={styles.modeButton} onClick={() => setMode('recherche')}>
-                <span>🔍</span>
-                Je cherche une démarche
-                <span>Je veux savoir comment l'obtenir</span>
+                <span></span>
+                <span>Je cherche une démarche</span>
+                <span className={styles.subtitle}>Je veux savoir comment l'obtenir étape par étape</span>
               </button>
             </div>
           </div>

@@ -6,21 +6,34 @@ export default function ModeRecherche({ backendUrl, onBack }) {
   const [procedures, setProcedures] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [selected, setSelected] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // ✅ CORRIGÉ : ajout de /api/
     fetch(`${backendUrl}/api/procedures`)
       .then((r) => r.json())
-      .then((data) => setProcedures(data.data || data))
-      .catch(() => setError('Impossible de charger la liste des démarches.'))
+      .then((data) => {
+        if (data.success) {
+          setProcedures(data.data || []);
+        } else {
+          setError('Erreur chargement des démarches');
+        }
+      })
+      .catch(() => setError('Impossible de contacter le serveur.'))
       .finally(() => setLoadingList(false));
   }, [backendUrl]);
 
-  const grouped = procedures.reduce((acc, p) => {
-    (acc[p.categorie] = acc[p.categorie] || []).push(p);
+  const filteredProcedures = procedures.filter((p) => {
+    const text = (p.type_dossier || p.titre || '').toLowerCase();
+    const cat = (p.categorie || '').toLowerCase();
+    return text.includes(searchTerm.toLowerCase()) || cat.includes(searchTerm.toLowerCase());
+  });
+
+  const grouped = filteredProcedures.reduce((acc, p) => {
+    const cat = p.categorie || 'Autres';
+    (acc[cat] = acc[cat] || []).push(p);
     return acc;
   }, {});
 
@@ -31,7 +44,6 @@ export default function ModeRecherche({ backendUrl, onBack }) {
     setResult(null);
 
     try {
-      // ✅ CORRIGÉ : ajout de /api/
       const res = await fetch(`${backendUrl}/api/find-procedure`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -48,30 +60,48 @@ export default function ModeRecherche({ backendUrl, onBack }) {
 
   return (
     <div className={styles.modeContainer}>
-      <button className={styles.backButton} onClick={onBack}>← Retour</button>
+      <button className={styles.backButton} onClick={onBack}>← Retour aux choix</button>
       <h2>Je cherche une démarche</h2>
-      <p>Choisissez ce que vous voulez obtenir.</p>
+      <p className={styles.sub}>Sélectionnez ou recherchez la procédure administrative que vous souhaitez effectuer.</p>
+
+      <input
+        type="text"
+        placeholder="Rechercher (ex: passeport, naissance, entreprise...)"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className={styles.searchInput}
+      />
 
       {loadingList ? (
         <p className={styles.loadingStep}>Chargement des démarches disponibles…</p>
       ) : (
-        <select value={selected} onChange={(e) => setSelected(e.target.value)} className={styles.select}>
-          <option value="">— Choisir une démarche ({procedures.length} disponibles) —</option>
-          {Object.entries(grouped).map(([categorie, items]) => (
-            <optgroup key={categorie} label={categorie}>
-              {items.map((p) => (
-                <option key={p.id} value={p.titre}>
-                  {p.titre}{!p.verifie ? ' (à confirmer)' : ''}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      )}
+        <>
+          <select
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+            className={styles.select}
+          >
+            <option value="" disabled>Sélectionnez une démarche...</option>
+            {Object.entries(grouped).map(([categorie, items]) => (
+              <optgroup key={categorie} label={categorie}>
+                {items.map((p) => (
+                  <option key={p.id} value={p.type_dossier || p.titre}>
+                    {p.type_dossier || p.titre} {!p.verifie ? '(à confirmer)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
 
-      <button className={styles.primaryButton} onClick={handleSearch} disabled={!selected || loading}>
-        {loading ? 'Recherche en cours…' : 'Voir la démarche'}
-      </button>
+          <button
+            className={styles.primaryButton}
+            onClick={handleSearch}
+            disabled={!selected || loading}
+          >
+            {loading ? 'Recherche en cours…' : 'Voir les détails de la démarche'}
+          </button>
+        </>
+      )}
 
       {error && <p className={styles.error}>{error}</p>}
       {result && <ResultatCard result={result} />}

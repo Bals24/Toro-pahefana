@@ -20,7 +20,7 @@ function extractText(data) {
 }
 
 // ============================================================
-// 2. SYSTEM PROMPT OPTIMISÉ
+// 2. SYSTEM PROMPT
 // ============================================================
 const SYSTEM_PROMPT = `Tu es un assistant administratif malgache expert.
 
@@ -41,23 +41,10 @@ FORMAT JSON OBLIGATOIRE :
   "texte_malgache": "...",
   "contact": "...",
   "documents_delivres": "..."
-}
-
-EXEMPLE DE RÉPONSE ATTENDUE :
-{
-  "resume": "L'acte de mariage est un document officiel certifiant l'union civile entre deux personnes.",
-  "pieces_a_apporter": ["Certificat de célibat", "CIN", "Photo d'identité"],
-  "lieu": "Firaisana (Mairie)",
-  "cout": "10 000 à 60 000 Ar",
-  "delai": "15 à 20 jours",
-  "niveau_confiance": "verifie",
-  "texte_malgache": "Ny taratra fanambadiana dia antontan-taratasy ofisialy manamarina ny fanambadiana.",
-  "contact": "Firaisana local",
-  "documents_delivres": "Acte de mariage + Livret de famille"
 }`;
 
 // ============================================================
-// 3. RETRY POUR LES APPELS API
+// 3. RETRY
 // ============================================================
 async function fetchWithRetry(url, options, maxRetries = 3, delay = 2000) {
   let lastError;
@@ -85,7 +72,7 @@ async function fetchWithRetry(url, options, maxRetries = 3, delay = 2000) {
 }
 
 // ============================================================
-// 4. GÉNÉRATION GEMMA (MOTEUR PRINCIPAL)
+// 4. GÉNÉRATION GEMMA
 // ============================================================
 async function generateFromContext({ userQuestion, contextFiches, imageBase64 = null }) {
   console.log('🤖 Début génération Gemma...');
@@ -167,7 +154,7 @@ RÉPONDS UNIQUEMENT EN JSON VALIDE.`;
 }
 
 // ============================================================
-// 5. VALIDATION DE LA RÉPONSE
+// 5. VALIDATION
 // ============================================================
 function validateAndCompleteResponse(parsed, contextFiches) {
   const fiche = contextFiches[0] || {};
@@ -204,7 +191,7 @@ function createFallbackResponse(contextFiches) {
 }
 
 // ============================================================
-// 7. EMBEDDING (MODÈLE QUI FONCTIONNE)
+// 7. EMBEDDING
 // ============================================================
 async function embedText(text) {
   try {
@@ -236,9 +223,11 @@ async function embedText(text) {
 }
 
 // ============================================================
-// 8. VISION + RAISONNEMENT
+// 8. VISION AMÉLIORÉE
 // ============================================================
 async function identifyDocumentType(imageBase64) {
+  console.log('🔍 Gemma Vision - analyse de l\'image...');
+  
   try {
     const data = await fetchWithRetry(BASE_URL, {
       method: 'POST',
@@ -247,17 +236,27 @@ async function identifyDocumentType(imageBase64) {
         contents: [{
           role: 'user',
           parts: [
-            { text: 'Identifie précisément le type de document administratif malgache sur cette photo. Réponds uniquement avec le nom du document.' },
+            { 
+              text: `Analyse cette photo de document administratif malgache.
+
+IDENTIFIE avec précision :
+1. Le type de document (CIN, passeport, acte de naissance, acte de mariage, permis de conduire, etc.)
+2. L'état du document (valide, périmé, endommagé)
+
+Réponds UNIQUEMENT avec le nom du document. Exemples : "Carte Nationale d'Identité", "Passeport", "Acte de naissance".`
+            },
             { inline_data: { mime_type: 'image/jpeg', data: imageBase64 } },
           ],
         }],
         generationConfig: {
           thinkingConfig: { thinkingLevel: 'minimal' },
-          maxOutputTokens: 128,
+          maxOutputTokens: 64,
+          temperature: 0.1,
         },
       }),
     });
     const result = extractText(data);
+    console.log(`   ✅ Document identifié : "${result}"`);
     return result || "Document non identifié";
   } catch (error) {
     console.error('❌ Erreur identifyDocumentType:', error.message);
@@ -265,7 +264,36 @@ async function identifyDocumentType(imageBase64) {
   }
 }
 
+// ============================================================
+// 9. RAISONNEMENT AVEC MAPPING (CORRIGÉ)
+// ============================================================
 async function decideProcedure(documentType) {
+  console.log('🧠 Gemma Reasoning - détermination de la démarche...');
+  
+  // 🔥 MAPPING EXACT pour garantir la recherche
+  const mapping = {
+    'carte nationale d\'identité': 'cin',
+    'cin': 'cin',
+    'carte d\'identité': 'cin',
+    'passeport': 'passeport',
+    'acte de naissance': 'acte-naissance',
+    'acte de mariage': 'acte-mariage',
+    'permis de conduire': 'permis-conduire',
+    'permis': 'permis-conduire',
+    'casier judiciaire': 'casier-judiciaire',
+    'bulletin n°3': 'casier-judiciaire'
+  };
+  
+  // Vérifier le mapping
+  const docLower = documentType.toLowerCase();
+  for (const [key, value] of Object.entries(mapping)) {
+    if (docLower.includes(key)) {
+      console.log(`   ✅ Mapping direct : "${key}" → "${value}"`);
+      return value;
+    }
+  }
+  
+  // Si pas de mapping, on demande à Gemma
   try {
     const data = await fetchWithRetry(BASE_URL, {
       method: 'POST',
@@ -274,17 +302,36 @@ async function decideProcedure(documentType) {
         contents: [{
           role: 'user',
           parts: [{
-            text: `Le document identifié est : "${documentType}". Détermine la démarche administrative précise que l'utilisateur doit effectuer. Réponds uniquement avec le nom court de la démarche.`,
+            text: `Document identifié : "${documentType}".
+
+IDs disponibles dans la base :
+- "cin" = Carte Nationale d'Identité
+- "passeport" = Passeport
+- "acte-naissance" = Acte de naissance
+- "acte-mariage" = Acte de mariage
+- "permis-conduire" = Permis de conduire
+- "casier-judiciaire" = Casier judiciaire
+
+Quel ID correspond à "${documentType}" ?
+Réponds UNIQUEMENT avec l'ID, rien d'autre.`
           }],
         }],
         generationConfig: {
           thinkingConfig: { thinkingLevel: 'minimal' },
-          maxOutputTokens: 64,
+          maxOutputTokens: 32,
+          temperature: 0.1,
         },
       }),
     });
     const result = extractText(data);
-    return result || `demande de ${documentType}`;
+    console.log(`   ✅ ID trouvé : "${result}"`);
+    
+    // Vérifier que le résultat est un ID valide
+    const validIds = ['cin', 'passeport', 'acte-naissance', 'acte-mariage', 'permis-conduire', 'casier-judiciaire'];
+    if (validIds.includes(result)) {
+      return result;
+    }
+    return `demande de ${documentType}`;
   } catch (error) {
     console.error('❌ Erreur decideProcedure:', error.message);
     return `demande de ${documentType}`;
@@ -292,7 +339,7 @@ async function decideProcedure(documentType) {
 }
 
 // ============================================================
-// 9. EXPORTS
+// 10. EXPORTS
 // ============================================================
 module.exports = { 
   generateFromContext, 
